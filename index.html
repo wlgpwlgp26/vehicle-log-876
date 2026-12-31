@@ -55,7 +55,7 @@
     .app-header {
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
       color: #fff;
-      padding: 16px 16px 14px;
+      padding: 13px 14px 12px;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -67,26 +67,57 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
-    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .brand-title {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
     }
     .plate-badge {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .select-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-add-mini {
+      flex-shrink: 0;
+      border: 1.5px solid #93c5fd;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add-mini:active { background: #dbeafe; }
     .brand-sub {
       font-size: 12px;
       color: rgba(255, 255, 255, 0.85);
@@ -609,13 +640,13 @@
         </div>
         <div class="brand-sub" id="headerSub">진단 1팀 · LPG · RQC001-01(0)</div>
       </div>
-      <div style="display:flex; align-items:center; gap:6px;">
+      <div class="header-actions">
         <button type="button" class="mode-badge" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); cursor:pointer;" onclick="shareToKakao()" title="카톡으로 공유">
           <span>공유</span>
         </button>
         <div id="modeBadge" class="mode-badge mode-local">
           <span class="dot"></span>
-          <span id="modeText">연결 확인 중</span>
+          <span id="modeText">연결 중</span>
         </div>
       </div>
     </div>
@@ -646,37 +677,43 @@
         </div>
 
         <form id="logForm" onsubmit="handleSubmit(event)">
-          <div class="form-grid">
-            <div class="field">
-              <label for="fDate">운행날짜 *</label>
-              <input type="date" id="fDate" required />
+          <div class="field">
+            <label for="fDate">운행날짜 *</label>
+            <input type="date" id="fDate" required />
+          </div>
+
+          <div class="field">
+            <label for="fDriverSelect">운전자 * <span class="label-hint">선택 또는 + 등록</span></label>
+            <div class="select-row">
+              <select id="fDriverSelect" onchange="handleDriverSelectChange()"></select>
+              <button type="button" class="btn-add-mini" onclick="addDriverQuick()">+ 등록</button>
             </div>
-            <div class="field">
-              <label for="fDriver">운전자 * <span class="label-hint">자동 기억</span></label>
-              <input type="text" id="fDriver" placeholder="예: 이동현" required />
-            </div>
+            <input type="text" id="fDriver" placeholder="운전자 이름 직접 입력" required style="margin-top:6px; display:none;" />
           </div>
 
           <div class="field">
             <div class="route-tools">
-              <label for="fRoute" style="margin:0;">운행구간 *</label>
+              <label for="fRouteSelect" style="margin:0;">장소 / 운행구간 *</label>
               <div class="toggle-pill" role="group" aria-label="왕복/편도 선택">
                 <button type="button" id="btnRoundTrip" class="active" onclick="setTripType('round')">왕복</button>
                 <button type="button" id="btnOneWay" onclick="setTripType('oneway')">편도</button>
               </div>
             </div>
-            <div class="chips" id="routeChips"></div>
-            <input type="text" id="fRoute" placeholder="예: 회사 -> 고덕차량사업소 -> 회사" required />
+            <div class="select-row">
+              <select id="fRouteSelect" onchange="handleRouteSelectChange()"></select>
+              <button type="button" class="btn-add-mini" onclick="addRouteQuick()">+ 등록</button>
+            </div>
+            <input type="text" id="fRoute" placeholder="예: 회사 -> 고덕차량사업소 -> 회사" required style="margin-top:6px;" />
           </div>
 
           <div class="form-grid">
             <div class="field">
-              <label for="fOdoBefore">주행전 계기판 (km) *</label>
-              <input type="number" id="fOdoBefore" inputmode="numeric" min="0" step="1" placeholder="예: 4859" required oninput="updateDistancePreview()" />
+              <label for="fOdoBefore">주행전 계기판 (km) * <span id="odoAutoHint" class="label-hint"></span></label>
+              <input type="number" id="fOdoBefore" inputmode="numeric" min="0" step="1" placeholder="최초 1회 입력 (이후 자동)" required oninput="updateDistancePreview()" />
             </div>
             <div class="field">
               <label for="fOdoAfter">주행후 계기판 (km) *</label>
-              <input type="number" id="fOdoAfter" inputmode="numeric" min="0" step="1" placeholder="예: 4950" required oninput="updateDistancePreview()" />
+              <input type="number" id="fOdoAfter" inputmode="numeric" min="0" step="1" placeholder="도착 계기판 입력" required oninput="updateDistancePreview()" />
             </div>
           </div>
 
@@ -685,15 +722,9 @@
             <span id="distancePreview" class="distance-value">- km</span>
           </div>
 
-          <div class="form-grid">
-            <div class="field">
-              <label for="fFuel">주유금액 (원, 선택)</label>
-              <input type="number" id="fFuel" inputmode="numeric" min="0" step="1" placeholder="주유 시만 입력" />
-            </div>
-            <div class="field">
-              <label for="fNote">비고 (선택)</label>
-              <input type="text" id="fNote" placeholder="특이사항 입력" />
-            </div>
+          <div class="field">
+            <label for="fNote">비고 (선택)</label>
+            <input type="text" id="fNote" placeholder="특이사항 입력" />
           </div>
 
           <button type="submit" id="btnSubmit" class="btn btn-primary">
@@ -727,14 +758,10 @@
           </div>
         </div>
 
-        <div class="kpi-grid">
+        <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
           <div class="kpi">
             <div class="kpi-label">총 주행거리</div>
             <div id="kpiDist" class="kpi-val blue">0 km</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">총 주유금액</div>
-            <div id="kpiFuel" class="kpi-val green">0 원</div>
           </div>
           <div class="kpi">
             <div class="kpi-label">운행 건수</div>
@@ -760,7 +787,6 @@
                 <th>주행전</th>
                 <th>주행후</th>
                 <th>주행거리</th>
-                <th>주유금액</th>
                 <th>비고</th>
                 <th>관리</th>
               </tr>
@@ -854,7 +880,11 @@
             </div>
           </div>
           <div class="field">
-            <label for="sRoutes">자주 가는 목적지 (쉼표로 구분)</label>
+            <label for="sDrivers">운전자 목록 (쉼표로 구분)</label>
+            <textarea id="sDrivers" rows="2" placeholder="이동현, 홍길동, ..."></textarea>
+          </div>
+          <div class="field">
+            <label for="sRoutes">장소 / 목적지 목록 (쉼표로 구분)</label>
             <textarea id="sRoutes" rows="2" placeholder="고덕차량사업소, 시흥차량사업소, ..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary">설정 저장</button>
@@ -901,6 +931,9 @@
       formCode: 'RQC001-01(0)',
       company: 'ROTECO',
       paperSize: 'A4(210x297)',
+      drivers: [
+        '이동현'
+      ],
       frequentRoutes: [
         '고덕차량사업소',
         '시흥차량사업소',
@@ -988,7 +1021,10 @@
     }
 
     function mapDbSettingsToClient(row) {
-      if (!row) return Object.assign({}, DEFAULT_SETTINGS, { frequentRoutes: DEFAULT_SETTINGS.frequentRoutes.slice() });
+      if (!row) return Object.assign({}, DEFAULT_SETTINGS, {
+        drivers: DEFAULT_SETTINGS.drivers.slice(),
+        frequentRoutes: DEFAULT_SETTINGS.frequentRoutes.slice()
+      });
       return {
         department: row.department || DEFAULT_SETTINGS.department,
         manager: row.manager || DEFAULT_SETTINGS.manager,
@@ -997,6 +1033,9 @@
         formCode: row.form_code || DEFAULT_SETTINGS.formCode,
         company: row.company || DEFAULT_SETTINGS.company,
         paperSize: row.paper_size || DEFAULT_SETTINGS.paperSize,
+        drivers: Array.isArray(row.drivers) && row.drivers.length
+          ? row.drivers
+          : DEFAULT_SETTINGS.drivers.slice(),
         frequentRoutes: Array.isArray(row.frequent_routes) && row.frequent_routes.length
           ? row.frequent_routes
           : DEFAULT_SETTINGS.frequentRoutes.slice()
@@ -1188,40 +1227,214 @@
       document.getElementById('sManager').value = appSettings.manager;
       document.getElementById('sVehicle').value = appSettings.vehicleNo;
       document.getElementById('sFuel').value = appSettings.fuelType;
+      const driversEl = document.getElementById('sDrivers');
+      if (driversEl) driversEl.value = (appSettings.drivers || DEFAULT_SETTINGS.drivers).join(', ');
       document.getElementById('sRoutes').value = (appSettings.frequentRoutes || []).join(', ');
-      renderRouteChips();
+      renderDriverSelect();
+      renderRouteSelect();
     }
 
-    function renderRouteChips() {
-      const container = document.getElementById('routeChips');
-      container.innerHTML = '';
-      (appSettings.frequentRoutes || []).forEach(dest => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chip';
-        btn.textContent = dest;
-        btn.onclick = () => {
-          const input = document.getElementById('fRoute');
-          input.value = tripType === 'round'
-            ? `회사 -> ${dest} -> 회사`
-            : `회사 -> ${dest}`;
-          input.focus();
-        };
-        container.appendChild(btn);
+    function renderDriverSelect(selectedName) {
+      const sel = document.getElementById('fDriverSelect');
+      const input = document.getElementById('fDriver');
+      if (!sel || !input) return;
+      const drivers = (appSettings.drivers && appSettings.drivers.length)
+        ? appSettings.drivers
+        : DEFAULT_SETTINGS.drivers.slice();
+      const targetVal = selectedName !== undefined
+        ? selectedName
+        : (input.value.trim() || localStorage.getItem(STORAGE_KEY_DRIVER) || '');
+
+      sel.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '운전자 선택';
+      sel.appendChild(placeholder);
+
+      drivers.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
       });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__custom__';
+      customOpt.textContent = '직접 입력';
+      sel.appendChild(customOpt);
+
+      if (targetVal && drivers.includes(targetVal)) {
+        sel.value = targetVal;
+        input.value = targetVal;
+        input.style.display = 'none';
+      } else if (targetVal) {
+        sel.value = '__custom__';
+        input.value = targetVal;
+        input.style.display = 'block';
+      } else if (drivers.length > 0) {
+        sel.value = drivers[0];
+        input.value = drivers[0];
+        input.style.display = 'none';
+      } else {
+        sel.value = '__custom__';
+        input.style.display = 'block';
+      }
+    }
+
+    function handleDriverSelectChange() {
+      const sel = document.getElementById('fDriverSelect');
+      const input = document.getElementById('fDriver');
+      if (sel.value === '__custom__') {
+        input.value = '';
+        input.style.display = 'block';
+        input.focus();
+      } else {
+        input.value = sel.value;
+        input.style.display = 'none';
+        if (sel.value) localStorage.setItem(STORAGE_KEY_DRIVER, sel.value);
+      }
+    }
+
+    function renderRouteSelect(selectedPlace) {
+      const sel = document.getElementById('fRouteSelect');
+      if (!sel) return;
+      const places = appSettings.frequentRoutes || [];
+      const prev = selectedPlace !== undefined ? selectedPlace : sel.value;
+
+      sel.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '장소 선택 (목록에서 고르기)';
+      sel.appendChild(placeholder);
+
+      places.forEach(dest => {
+        const opt = document.createElement('option');
+        opt.value = dest;
+        opt.textContent = dest;
+        sel.appendChild(opt);
+      });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__custom__';
+      customOpt.textContent = '직접 입력';
+      sel.appendChild(customOpt);
+
+      if (prev && (places.includes(prev) || prev === '__custom__')) {
+        sel.value = prev;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    function handleRouteSelectChange() {
+      const sel = document.getElementById('fRouteSelect');
+      const input = document.getElementById('fRoute');
+      if (sel.value === '__custom__') {
+        input.value = '';
+        input.focus();
+        return;
+      }
+      if (sel.value) {
+        input.value = tripType === 'round'
+          ? `회사 -> ${sel.value} -> 회사`
+          : `회사 -> ${sel.value}`;
+      }
+    }
+
+    async function persistListsToBackend(nextDrivers, nextRoutes) {
+      const nextSettings = Object.assign({}, appSettings, {
+        drivers: nextDrivers,
+        frequentRoutes: nextRoutes
+      });
+      setLoading(true);
+      try {
+        if (IS_SUPABASE) {
+          const rows = await sbFetch('vehicle_settings?id=eq.1', {
+            method: 'PATCH',
+            headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify({
+              drivers: nextDrivers,
+              frequent_routes: nextRoutes
+            })
+          });
+          appSettings = (rows && rows[0]) ? mapDbSettingsToClient(rows[0]) : nextSettings;
+        } else if (IS_GAS) {
+          appSettings = await new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveSettings(nextSettings);
+          });
+        } else {
+          appSettings = nextSettings;
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(nextSettings));
+        }
+        applySettingsToUI();
+        return true;
+      } catch (err) {
+        showToast('목록 저장 실패: ' + (err.message || err), 'error');
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function addDriverQuick() {
+      const name = (window.prompt('새로 등록할 운전자 이름을 입력하세요:') || '').trim();
+      if (!name) return;
+      const cur = (appSettings.drivers || DEFAULT_SETTINGS.drivers).slice();
+      if (cur.includes(name)) {
+        renderDriverSelect(name);
+        localStorage.setItem(STORAGE_KEY_DRIVER, name);
+        showToast(`이미 등록된 운전자(${name})를 선택했습니다.`);
+        return;
+      }
+      cur.push(name);
+      const ok = await persistListsToBackend(cur, appSettings.frequentRoutes || []);
+      if (ok) {
+        renderDriverSelect(name);
+        localStorage.setItem(STORAGE_KEY_DRIVER, name);
+        showToast(`운전자 "${name}" 등록 완료!`, 'success');
+      }
+    }
+
+    async function addRouteQuick() {
+      const place = (window.prompt('새로 등록할 장소(목적지)를 입력하세요:\n예: 수원차량사업소') || '').trim();
+      if (!place) return;
+      const cur = (appSettings.frequentRoutes || []).slice();
+      if (cur.includes(place)) {
+        renderRouteSelect(place);
+        handleRouteSelectChange();
+        showToast(`이미 등록된 장소(${place})를 선택했습니다.`);
+        return;
+      }
+      cur.push(place);
+      const ok = await persistListsToBackend(appSettings.drivers || DEFAULT_SETTINGS.drivers, cur);
+      if (ok) {
+        renderRouteSelect(place);
+        handleRouteSelectChange();
+        showToast(`장소 "${place}" 등록 완료!`, 'success');
+      }
     }
 
     function setTripType(type) {
       tripType = type;
       document.getElementById('btnRoundTrip').classList.toggle('active', type === 'round');
       document.getElementById('btnOneWay').classList.toggle('active', type === 'oneway');
+      const sel = document.getElementById('fRouteSelect');
+      if (sel && sel.value && sel.value !== '__custom__') {
+        document.getElementById('fRoute').value = type === 'round'
+          ? `회사 -> ${sel.value} -> 회사`
+          : `회사 -> ${sel.value}`;
+      }
     }
 
-    function syncFormOdometer() {
+    function syncFormOdometer(forceFill = false) {
       document.getElementById('latestOdoHint').textContent = fmtNum(latestOdo);
+      const hintEl = document.getElementById('odoAutoHint');
+      const beforeEl = document.getElementById('fOdoBefore');
       if (!editingId && latestOdo > 0) {
-        const beforeEl = document.getElementById('fOdoBefore');
-        if (!beforeEl.value) beforeEl.value = latestOdo;
+        if (forceFill || !beforeEl.value) beforeEl.value = latestOdo;
+        if (hintEl) hintEl.textContent = '직전 후km 자동';
+      } else {
+        if (hintEl) hintEl.textContent = '';
       }
       updateDistancePreview();
     }
@@ -1285,9 +1498,7 @@
 
       // KPI 집계 (검색 전 해당 월 전체 기준)
       const totalDist = monthLogs.reduce((s, l) => s + (Number(l.distance) || 0), 0);
-      const totalFuel = monthLogs.reduce((s, l) => s + (Number(l.fuelAmount) || 0), 0);
       document.getElementById('kpiDist').textContent = `${fmtNum(totalDist)} km`;
-      document.getElementById('kpiFuel').textContent = `${fmtNum(totalFuel)} 원`;
       document.getElementById('kpiCount').textContent = `${monthLogs.length} 건`;
 
       // 모바일 카드 리스트
@@ -1305,7 +1516,6 @@
             <div class="log-route">${escapeHtml(l.route)}</div>
             <div class="log-meta">
               <span>계기판: <strong>${fmtNum(l.odoBefore)}</strong> → <strong>${fmtNum(l.odoAfter)}</strong></span>
-              ${l.fuelAmount > 0 ? `<span class="log-fuel">⛽ ${fmtNum(l.fuelAmount)}원</span>` : ''}
               ${l.note ? `<span>📝 ${escapeHtml(l.note)}</span>` : ''}
             </div>
             <div class="log-actions">
@@ -1319,7 +1529,7 @@
       // 데스크톱 테이블
       const tbody = document.getElementById('logTableBody');
       if (displayLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="empty">표시할 운행 기록이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty">표시할 운행 기록이 없습니다.</td></tr>`;
       } else {
         tbody.innerHTML = displayLogs.map(l => `
           <tr>
@@ -1329,9 +1539,6 @@
             <td class="right">${fmtNum(l.odoBefore)}</td>
             <td class="right">${fmtNum(l.odoAfter)}</td>
             <td class="right" style="font-weight:800; color:var(--primary);">${fmtNum(l.distance)}</td>
-            <td class="right" style="color:${l.fuelAmount > 0 ? 'var(--accent)' : '#94a3b8'}; font-weight:${l.fuelAmount > 0 ? '700' : '400'};">
-              ${l.fuelAmount > 0 ? fmtNum(l.fuelAmount) : '-'}
-            </td>
             <td class="left" style="min-width:90px;">${escapeHtml(l.note || '')}</td>
             <td>
               <div style="display:flex; gap:4px; justify-content:center;">
@@ -1359,7 +1566,6 @@
             <div class="log-route" style="margin-bottom:2px; font-size:13.5px;">${escapeHtml(l.route)}</div>
             <div style="font-size:12px; color:var(--muted);">
               ${fmtNum(l.odoBefore)} → ${fmtNum(l.odoAfter)} km
-              ${l.fuelAmount > 0 ? ` · <span class="log-fuel">주유 ${fmtNum(l.fuelAmount)}원</span>` : ''}
             </div>
           </div>
         `).join('') + `</div>`;
@@ -1375,7 +1581,7 @@
         route: document.getElementById('fRoute').value.trim(),
         odoBefore: Number(document.getElementById('fOdoBefore').value),
         odoAfter: Number(document.getElementById('fOdoAfter').value),
-        fuelAmount: document.getElementById('fFuel').value ? Number(document.getElementById('fFuel').value) : 0,
+        fuelAmount: 0,
         note: document.getElementById('fNote').value.trim()
       };
 
@@ -1477,11 +1683,14 @@
       document.getElementById('formTitle').textContent = '새 운행 기록 등록';
       document.getElementById('editModeBar').style.display = 'none';
       document.getElementById('btnSubmit').textContent = '✅ 저장 및 자동 업로드';
+      document.getElementById('fRouteSelect').value = '';
       document.getElementById('fRoute').value = '';
-      document.getElementById('fOdoBefore').value = newOdo > 0 ? newOdo : (latestOdo || '');
+      const nextBefore = newOdo > 0 ? newOdo : (latestOdo > 0 ? latestOdo : '');
+      document.getElementById('fOdoBefore').value = nextBefore;
       document.getElementById('fOdoAfter').value = '';
-      document.getElementById('fFuel').value = '';
       document.getElementById('fNote').value = '';
+      const hintEl = document.getElementById('odoAutoHint');
+      if (hintEl) hintEl.textContent = nextBefore ? '직전 후km 자동' : '';
       updateDistancePreview();
     }
 
@@ -1493,19 +1702,20 @@
       document.getElementById('editModeBar').style.display = 'flex';
       document.getElementById('btnSubmit').textContent = '💾 수정 내용 저장';
       document.getElementById('fDate').value = target.date;
-      document.getElementById('fDriver').value = target.driver;
+      renderDriverSelect(target.driver);
       document.getElementById('fRoute').value = target.route;
       document.getElementById('fOdoBefore').value = target.odoBefore;
       document.getElementById('fOdoAfter').value = target.odoAfter;
-      document.getElementById('fFuel').value = target.fuelAmount > 0 ? target.fuelAmount : '';
       document.getElementById('fNote').value = target.note || '';
+      const hintEl = document.getElementById('odoAutoHint');
+      if (hintEl) hintEl.textContent = '';
       updateDistancePreview();
       switchTab('entry');
     }
 
     function cancelEdit() {
       editingId = null;
-      document.getElementById('fDate').value = getTodayStr();
+      document.getElementById('fDate').value = getInitialDateStr();
       resetFormAfterSave(latestOdo);
     }
 
@@ -1553,6 +1763,7 @@
     /* ==================== 설정 저장 ==================== */
     function handleSaveSettings(e) {
       e.preventDefault();
+      const driversRaw = document.getElementById('sDrivers').value;
       const routesRaw = document.getElementById('sRoutes').value;
       const next = {
         department: document.getElementById('sDept').value.trim() || DEFAULT_SETTINGS.department,
@@ -1562,6 +1773,7 @@
         formCode: DEFAULT_SETTINGS.formCode,
         company: DEFAULT_SETTINGS.company,
         paperSize: DEFAULT_SETTINGS.paperSize,
+        drivers: driversRaw.split(',').map(s => s.trim()).filter(Boolean),
         frequentRoutes: routesRaw.split(',').map(s => s.trim()).filter(Boolean)
       };
 
@@ -1575,6 +1787,7 @@
             manager: next.manager,
             vehicle_no: '876로 2238',
             fuel_type: next.fuelType,
+            drivers: next.drivers.length ? next.drivers : DEFAULT_SETTINGS.drivers,
             frequent_routes: next.frequentRoutes
           })
         })
