@@ -609,9 +609,14 @@
         </div>
         <div class="brand-sub" id="headerSub">진단 1팀 · LPG · RQC001-01(0)</div>
       </div>
-      <div id="modeBadge" class="mode-badge mode-local">
-        <span class="dot"></span>
-        <span id="modeText">연결 확인 중</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="mode-badge" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); cursor:pointer;" onclick="shareToKakao()" title="카톡으로 공유">
+          <span>공유</span>
+        </button>
+        <div id="modeBadge" class="mode-badge mode-local">
+          <span class="dot"></span>
+          <span id="modeText">연결 확인 중</span>
+        </div>
       </div>
     </div>
   </header>
@@ -804,6 +809,21 @@
             <li>운행기간 말일을 실제 달력 기준(28/30/31일)으로 자동 반영</li>
             <li>A4 세로 인쇄(너비 1페이지 맞춤) 자동 설정</li>
           </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💬 카톡으로 팀원에게 공유하기</div>
+        <p style="margin:0 0 12px; font-size:13.5px; color:#475569;">
+          스마트폰에서 누르면 바로 <strong>카카오톡 등 공유 창</strong>이 열리고, PC에서는 안내 문구와 링크가 자동 복사됩니다.
+        </p>
+        <div class="export-actions">
+          <button type="button" class="btn" style="background:#FEE500; color:#191919;" onclick="shareToKakao()">
+            💬 카카오톡 공유하기
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="copyShareLink()">
+            🔗 링크만 복사
+          </button>
         </div>
       </div>
 
@@ -1929,6 +1949,62 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* ==================== 카톡 / 링크 공유 ==================== */
+    const APP_SHARE_URL = 'https://wlgpwlgp26.github.io/vehicle-log-876/';
+    function getShareMessage() {
+      return [
+        `🚗 [법인차량운행일지] (${appSettings.vehicleNo || '876로 2238'})`,
+        '2027년 1월 1일부터 실시간으로 함께 기입하고 엑셀로 뽑는 운행일지입니다.',
+        '',
+        '📱 스마트폰에서 링크를 열고 [홈 화면에 추가]하면 앱처럼 쓸 수 있습니다.'
+      ].join('\n');
+    }
+
+    async function shareToKakao() {
+      const shareText = getShareMessage();
+      const fullCopy = `${shareText}\n\n${APP_SHARE_URL}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `법인차량운행일지 (${appSettings.vehicleNo || '876로 2238'})`,
+            text: shareText,
+            url: APP_SHARE_URL
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copyTextWithFallback(fullCopy, '카톡 공유 문구와 링크가 복사되었습니다! 채팅방에 붙여넣기 하세요.');
+    }
+
+    async function copyShareLink() {
+      await copyTextWithFallback(APP_SHARE_URL, '접속 링크가 복사되었습니다!');
+    }
+
+    async function copyTextWithFallback(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, 'success');
+          return;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 링크를 직접 복사해주세요.', 'error');
+      }
+      document.body.removeChild(ta);
     }
 
     /* ==================== 유틸리티 ==================== */
