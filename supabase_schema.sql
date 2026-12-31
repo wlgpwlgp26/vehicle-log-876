@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS public.vehicle_settings (
   form_code TEXT NOT NULL DEFAULT 'RQC001-01(0)',
   company TEXT NOT NULL DEFAULT 'ROTECO',
   paper_size TEXT NOT NULL DEFAULT 'A4(210x297)',
+  drivers TEXT[] NOT NULL DEFAULT ARRAY['이동현'],
   frequent_routes TEXT[] NOT NULL DEFAULT ARRAY[
     '고덕차량사업소',
     '시흥차량사업소',
